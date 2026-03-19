@@ -7,10 +7,15 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
 import { CompleteTaskDto } from './dto/complete-task.dto';
+import { PaginationDto } from '../common/dto/pagination.dto';
+import { EventsGateway } from '../events/events.gateway';
 
 @Injectable()
 export class TaskService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private eventsGateway: EventsGateway,
+  ) {}
 
   async create(workflowId: string, dto: CreateTaskDto, user: any) {
     const workflow = await this.prisma.workflow.findUnique({
@@ -21,7 +26,7 @@ export class TaskService {
       throw new ForbiddenException('Access denied');
     }
 
-    return this.prisma.task.create({
+    const task = await this.prisma.task.create({
       data: {
         name: dto.name,
         description: dto.description,
@@ -31,9 +36,13 @@ export class TaskService {
         assignedDate: dto.assignedUserId ? new Date() : null,
       },
     });
+
+    this.eventsGateway.notifyTaskCreated(task);
+
+    return task;
   }
 
-  async findAllByWorkflow(workflowId: string, user: any) {
+  async findAllByWorkflow(workflowId: string, user: any, paginationDto?: PaginationDto) {
     const workflow = await this.prisma.workflow.findUnique({
       where: { id: workflowId },
     });
@@ -42,17 +51,45 @@ export class TaskService {
       throw new ForbiddenException('Access denied');
     }
 
-    return this.prisma.task.findMany({
-      where: { workflowId },
-      include: { assignedUser: true, stage: true, activityEvents: true },
-    });
+    const page = paginationDto?.page || 1;
+    const limit = paginationDto?.limit || 10;
+    const skip = (page - 1) * limit;
+
+    const [data, total] = await this.prisma.$transaction([
+      this.prisma.task.findMany({
+        where: { workflowId },
+        include: { assignedUser: true, stage: true, activityEvents: true },
+        skip,
+        take: limit,
+      }),
+      this.prisma.task.count({ where: { workflowId } }),
+    ]);
+
+    return {
+      data,
+      meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
+    };
   }
 
-  async findAllByUser(userId: string) {
-    return this.prisma.task.findMany({
-      where: { assignedUserId: userId },
-      include: { workflow: true, stage: true, activityEvents: true },
-    });
+  async findAllByUser(userId: string, paginationDto?: PaginationDto) {
+    const page = paginationDto?.page || 1;
+    const limit = paginationDto?.limit || 10;
+    const skip = (page - 1) * limit;
+
+    const [data, total] = await this.prisma.$transaction([
+      this.prisma.task.findMany({
+        where: { assignedUserId: userId },
+        include: { workflow: true, stage: true, activityEvents: true },
+        skip,
+        take: limit,
+      }),
+      this.prisma.task.count({ where: { assignedUserId: userId } }),
+    ]);
+
+    return {
+      data,
+      meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
+    };
   }
 
   async update(taskId: string, dto: UpdateTaskDto, user: any) {
@@ -105,6 +142,8 @@ export class TaskService {
         message: `Task marked completed by user`,
       },
     });
+
+    this.eventsGateway.notifyTaskUpdated(taskId, updatedTask.stageId || '');
 
     return updatedTask;
   }

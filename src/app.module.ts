@@ -8,6 +8,9 @@ import { AuthModule } from './auth/auth.module';
 import { WorkflowModule } from './workflow/workflow.module';
 import { StageModule } from './stage/stage.module';
 import { TaskModule } from './task/task.module';
+import { ActivityModule } from './activity/activity.module';
+import { DashboardModule } from './dashboard/dashboard.module';
+import { EventsModule } from './events/events.module';
 
 @Module({
   imports: [
@@ -18,6 +21,9 @@ import { TaskModule } from './task/task.module';
     WorkflowModule,
     StageModule,
     TaskModule,
+    ActivityModule,
+    DashboardModule,
+    EventsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -1,0 +1,58 @@
+name: CI Pipeline
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_USER: intelliops_user
+          POSTGRES_PASSWORD: intelliops_password
+          POSTGRES_DB: intelliops_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Prisma Generate
+        run: npx prisma generate
+
+      - name: Prisma Migrate
+        env:
+          DATABASE_URL: postgresql://intelliops_user:intelliops_password@localhost:5432/intelliops_test
+        run: npx prisma migrate deploy
+
+      - name: Run Build
+        run: npm run build
+
+      - name: Run E2E Tests
+        env:
+          DATABASE_URL: postgresql://intelliops_user:intelliops_password@localhost:5432/intelliops_test
+          JWT_SECRET: test_secret
+        run: npm run test:e2e

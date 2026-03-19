@@ -5,13 +5,15 @@ import {
   Get,
   UseGuards,
   Request,
+  Query,
 } from '@nestjs/common';
 import { Role } from '@prisma/client';
 import { UserService } from './user.service';
 import { CreateUserDto } from './dto/create-user.dto';
-import { JwtAuthGuard } from 'src/auth/jwt-auth.guard';
-import { RolesGuard } from 'src/auth/roles.guard';
-import { Roles } from 'src/auth/roles.decorator';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { RolesGuard } from '../auth/roles.guard';
+import { Roles } from '../auth/roles.decorator';
+import { PaginationDto } from '../common/dto/pagination.dto';
 
 @Controller('users')
 export class UserController {
@@ -30,7 +32,7 @@ export class UserController {
   }
   @Get()
   @UseGuards(JwtAuthGuard)
-  findAll(@Request() req) {
-    return this.userService.findByOrg(req.user.orgId);
+  findAll(@Request() req, @Query() paginationDto: PaginationDto) {
+    return this.userService.findByOrg(req.user.orgId, paginationDto);
   }
 }

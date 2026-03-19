@@ -1,6 +1,7 @@
-import { Controller, Post, Body, Get } from '@nestjs/common';
+import { Controller, Post, Body, Get, Query } from '@nestjs/common';
 import { OrganizationService } from './organization.service';
 import { CreateOrganizationDto } from './dto/create-organization.dto';
+import { PaginationDto } from '../common/dto/pagination.dto';
 
 @Controller('organizations')
 export class OrganizationController {
@@ -12,7 +13,7 @@ export class OrganizationController {
   }
 
   @Get()
-  findAll() {
-    return this.orgService.findAll();
+  findAll(@Query() paginationDto: PaginationDto) {
+    return this.orgService.findAll(paginationDto);
   }
 }

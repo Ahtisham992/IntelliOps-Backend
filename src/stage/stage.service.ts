@@ -6,6 +6,7 @@ import {
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateStageDto } from './dto/create-stage.dto';
 import { UpdateStageDto } from './dto/update-stage.dto';
+import { PaginationDto } from '../common/dto/pagination.dto';
 
 @Injectable()
 export class StageService {
@@ -29,7 +30,7 @@ export class StageService {
     });
   }
 
-  async findAll(workflowId: string, user: any) {
+  async findAll(workflowId: string, user: any, paginationDto?: PaginationDto) {
     const workflow = await this.prisma.workflow.findUnique({
       where: { id: workflowId },
     });
@@ -38,7 +39,19 @@ export class StageService {
       throw new ForbiddenException('Access denied');
     }
 
-    return this.prisma.stage.findMany({ where: { workflowId } });
+    const page = paginationDto?.page || 1;
+    const limit = paginationDto?.limit || 10;
+    const skip = (page - 1) * limit;
+
+    const [data, total] = await this.prisma.$transaction([
+      this.prisma.stage.findMany({ where: { workflowId }, skip, take: limit }),
+      this.prisma.stage.count({ where: { workflowId } }),
+    ]);
+
+    return {
+      data,
+      meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
+    };
   }
 
   async update(stageId: string, dto: UpdateStageDto, user: any) {

@@ -1,0 +1,75 @@
+﻿npx : FAIL test/app.e2e-spec.ts
+At line:1 char:1
++ npx jest --config 
+./test/jest-e2e.json 2>&1 | 
+Out-File -Encoding utf8 ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~
+    + CategoryInfo          : NotS 
+   pecified: (FAIL test/app.e2e-s  
+  pec.ts:String) [], RemoteExcep   
+ tion
+    + FullyQualifiedErrorId : Nati 
+   veCommandError
+ 
+  ΓùÅ Test suite failed to run
+
+    Cannot find module 
+'src/auth/jwt-auth.guard' from 
+'../src/user/user.controller.ts'
+
+    Require stack:
+      D:/intelliops/intelliops-back
+end/src/user/user.controller.ts
+      D:/intelliops/intelliops-back
+end/src/user/user.module.ts
+      D:/intelliops/intelliops-back
+end/src/app.module.ts
+      app.e2e-spec.ts
+
+    [0m [90m 10 |[39m 
+[36mimport[39m { 
+[33mUserService[39m } 
+[36mfrom[39m [32m'./user.service
+'[39m[33m;[39m
+     [90m 11 |[39m 
+[36mimport[39m { 
+[33mCreateUserDto[39m } 
+[36mfrom[39m [32m'./dto/create-u
+ser.dto'[39m[33m;[39m
+    [31m[1m>[22m[39m[90m 12 
+|[39m [36mimport[39m { 
+[33mJwtAuthGuard[39m } 
+[36mfrom[39m [32m'src/auth/jwt-a
+uth.guard'[39m[33m;[39m
+     [90m    |[39m 
+[31m[1m^[22m[39m
+     [90m 13 |[39m 
+[36mimport[39m { 
+[33mRolesGuard[39m } 
+[36mfrom[39m [32m'src/auth/roles
+.guard'[39m[33m;[39m
+     [90m 14 |[39m 
+[36mimport[39m { [33mRoles[39m 
+} [36mfrom[39m [32m'src/auth/rol
+es.decorator'[39m[33m;[39m
+     [90m 15 |[39m[0m
+
+      at 
+Resolver._throwModNotFoundError (..
+/node_modules/jest-resolve/build/in
+dex.js:863:11)
+      at Object.<anonymous> (../src
+/user/user.controller.ts:12:1)
+      at Object.<anonymous> 
+(../src/user/user.module.ts:3:1)
+      at Object.<anonymous> 
+(../src/app.module.ts:6:1)
+      at Object.<anonymous> 
+(app.e2e-spec.ts:5:1)
+
+Test Suites: 1 failed, 1 total
+Tests:       0 total
+Snapshots:   0 total
+Time:        0.996 s
+Ran all test suites.
