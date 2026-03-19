@@ -1,0 +1,62 @@
+﻿
+> intelliops-backend@0.0.1 lint
+> eslint "{src,apps,libs,test}/**/*.ts" --fix
+
+
+D:\intelliops\intelliops-backend\src\auth\jwt.strategy.ts
+  15:3   error  Async method 'validate' has no 'await' expression  @typescript-eslint/require-await
+  17:7   error  Unsafe assignment of an `any` value                @typescript-eslint/no-unsafe-assignment
+  17:19  error  Unsafe member access .sub on an `any` value        @typescript-eslint/no-unsafe-member-access
+  18:7   error  Unsafe assignment of an `any` value                @typescript-eslint/no-unsafe-assignment
+  18:22  error  Unsafe member access .email on an `any` value      @typescript-eslint/no-unsafe-member-access
+  19:7   error  Unsafe assignment of an `any` value                @typescript-eslint/no-unsafe-assignment
+  19:22  error  Unsafe member access .orgId on an `any` value      @typescript-eslint/no-unsafe-member-access
+  20:7   error  Unsafe assignment of an `any` value                @typescript-eslint/no-unsafe-assignment
+  20:21  error  Unsafe member access .role on an `any` value       @typescript-eslint/no-unsafe-member-access
+
+D:\intelliops\intelliops-backend\src\auth\roles.guard.ts
+  25:11  error    Unsafe assignment of an `any` value                                   @typescript-eslint/no-unsafe-assignment
+  26:11  error    Unsafe assignment of an `any` value                                   @typescript-eslint/no-unsafe-assignment
+  26:26  error    Unsafe member access .user on an `any` value                          @typescript-eslint/no-unsafe-member-access
+  32:15  error    Unsafe member access .role on an `any` value                          @typescript-eslint/no-unsafe-member-access
+  32:47  warning  Unsafe argument of type `any` assigned to a parameter of type `Role`  @typescript-eslint/no-unsafe-argument
+  32:52  error    Unsafe member access .role on an `any` value                          @typescript-eslint/no-unsafe-member-access
+
+D:\intelliops\intelliops-backend\src\main.ts
+  12:1  warning  Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator  @typescript-eslint/no-floating-promises
+
+D:\intelliops\intelliops-backend\src\stage\stage.service.ts
+  19:46  error  Unsafe member access .orgId on an `any` value  @typescript-eslint/no-unsafe-member-access
+  37:46  error  Unsafe member access .orgId on an `any` value  @typescript-eslint/no-unsafe-member-access
+  52:39  error  Unsafe member access .orgId on an `any` value  @typescript-eslint/no-unsafe-member-access
+  70:39  error  Unsafe member access .orgId on an `any` value  @typescript-eslint/no-unsafe-member-access
+
+D:\intelliops\intelliops-backend\src\task\task.controller.ts
+  41:43  warning  Unsafe argument of type `any` assigned to a parameter of type `string`  @typescript-eslint/no-unsafe-argument
+  41:47  error    Unsafe member access .user on an `any` value                            @typescript-eslint/no-unsafe-member-access
+  59:50  warning  Unsafe argument of type `any` assigned to a parameter of type `string`  @typescript-eslint/no-unsafe-argument
+  59:54  error    Unsafe member access .user on an `any` value                            @typescript-eslint/no-unsafe-member-access
+
+D:\intelliops\intelliops-backend\src\task\task.service.ts
+  20:46  error  Unsafe member access .orgId on an `any` value         @typescript-eslint/no-unsafe-member-access
+  41:46  error  Unsafe member access .orgId on an `any` value         @typescript-eslint/no-unsafe-member-access
+  65:47  error  Unsafe member access .orgId on an `any` value         @typescript-eslint/no-unsafe-member-access
+  73:18  error  Unsafe member access .assignedDate on an `any` value  @typescript-eslint/no-unsafe-member-access
+  76:61  error  Unsafe assignment of an `any` value                   @typescript-eslint/no-unsafe-assignment
+
+D:\intelliops\intelliops-backend\src\user\user.controller.ts
+  34:39  warning  Unsafe argument of type `any` assigned to a parameter of type `string`  @typescript-eslint/no-unsafe-argument
+  34:43  error    Unsafe member access .user on an `any` value                            @typescript-eslint/no-unsafe-member-access
+
+D:\intelliops\intelliops-backend\src\workflow\workflow.controller.ts
+  24:49  error    Unsafe member access .user on an `any` value                            @typescript-eslint/no-unsafe-member-access
+  31:41  warning  Unsafe argument of type `any` assigned to a parameter of type `string`  @typescript-eslint/no-unsafe-argument
+  31:45  error    Unsafe member access .user on an `any` value                            @typescript-eslint/no-unsafe-member-access
+
+D:\intelliops\intelliops-backend\src\workflow\workflow.service.ts
+  13:9   error  Unsafe assignment of an `any` value            @typescript-eslint/no-unsafe-assignment
+  13:21  error  Unsafe member access .orgId on an `any` value  @typescript-eslint/no-unsafe-member-access
+  30:46  error  Unsafe member access .orgId on an `any` value  @typescript-eslint/no-unsafe-member-access
+
+Γ£û 37 problems (31 errors, 6 warnings)
+

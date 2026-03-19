@@ -1,0 +1,129 @@
+// Prisma schema for IntelliOps - Production Ready
+// Docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ----------------------------
+// Enums
+// ----------------------------
+enum Role {
+  ADMIN
+  MEMBER
+}
+
+// Optional for future: Activity types
+// enum ActivityType {
+//   CREATED
+//   UPDATED
+//   COMPLETED
+//   ASSIGNED
+// }
+
+// ----------------------------
+// Organization
+// ----------------------------
+model Organization {
+  id        String     @id @default(uuid())
+  name      String
+  address   String?
+  users     User[]
+  workflows Workflow[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+// ----------------------------
+// User
+// ----------------------------
+model User {
+  id        String   @id @default(uuid())
+  username  String
+  email     String   @unique
+  password  String
+  role      Role
+  orgId     String
+  org       Organization @relation(fields: [orgId], references: [id])
+  tasks     Task[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([orgId]) // For multi-tenant queries
+}
+
+// ----------------------------
+// Workflow
+// ----------------------------
+model Workflow {
+  id        String   @id @default(uuid())
+  name      String
+  orgId     String
+  org       Organization @relation(fields: [orgId], references: [id])
+  stages    Stage[]
+  tasks     Task[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([orgId]) // For filtering workflows by organization
+}
+
+// ----------------------------
+// Stage
+// ----------------------------
+model Stage {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  workflowId  String
+  workflow    Workflow @relation(fields: [workflowId], references: [id])
+  tasks       Task[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([workflowId]) // For filtering stages by workflow
+}
+
+// ----------------------------
+// Task
+// ----------------------------
+model Task {
+  id             String   @id @default(uuid())
+  name           String
+  description    String?
+  workflowId     String
+  workflow       Workflow @relation(fields: [workflowId], references: [id])
+  stageId        String?
+  stage          Stage?   @relation(fields: [stageId], references: [id])
+  assignedUserId String?
+  assignedUser   User?    @relation(fields: [assignedUserId], references: [id])
+  activityEvents ActivityEvent[]
+  assignedDate   DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  completedAt    DateTime?
+
+  @@index([workflowId])
+  @@index([stageId])
+  @@index([assignedUserId])
+}
+
+// ----------------------------
+// Activity Event
+// ----------------------------
+model ActivityEvent {
+  id        String   @id @default(uuid())
+  taskId    String
+  task      Task     @relation(fields: [taskId], references: [id])
+  type      String
+  message   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([taskId])
+}
